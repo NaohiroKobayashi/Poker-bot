@@ -13,11 +13,11 @@ function createFixture(now, { failPush = false } = {}) {
   const sent = [];
   const writes = [];
   const schedules = [];
-  const organizers = { rotation: ["りゅうき", "伊吹", "次担当"], index: 1 };
+  const organizers = { rotation: ["前の担当", "今回の担当", "次担当"], index: 1 };
   const documents = {
     "config/group": { groupId: "test-group" },
     "config/organizers": organizers,
-    "config/members": { 伊吹: "test-ibuki-user" },
+    "config/members": { 今回の担当: "test-organizer-user" },
   };
   const db = {
     doc(name) {
@@ -71,7 +71,7 @@ for (const [now, targetMonth] of [
     assert.equal(fixture.sent[0].to, "test-group");
     const message = fixture.sent[0].messages[0];
     assert.equal(message.type, "textV2");
-    assert.equal(message.substitution.user.mentionee.userId, "test-ibuki-user");
+    assert.equal(message.substitution.user.mentionee.userId, "test-organizer-user");
     assert.equal(message.text,
       `{user} さん、${targetMonth}月のポーカー幹事をお願いします!🃏\nみんなの都合を聞いて日程調整をお願いします。\n金曜夜か土日祝で予定のアンケートを取ってください。\n決まったら「@poker 開催日 8/8」の形式で登録してください(リマインドが有効になります)`);
     assert.equal(fixture.writes.length, 1);
