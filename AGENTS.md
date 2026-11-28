@@ -12,12 +12,14 @@ LINEグループでポーカーの幹事の輪番通知、開催日登録、リ�
 
 - `functions/index.js`: 全アプリ実装。CommonJS形式のJavaScript。
   - `webhook`: LINE署名検証、イベント受付、`@poker` コマンド処理。
-  - `announceOrganizer`: 毎月20日10時に幹事を通知し、輪番を進める。
+  - `announceOrganizer`: 毎月20日10時に翌々月の幹事を通知し、輪番を進める。
+    金曜夜か土日祝で予定のアンケートを取るよう案内する。
   - `remind`: 毎日9時に開催日の3日前・前日・当日かを判定して通知する。
     当日のみ入力リンクを「点数入力はこちら」と別のtextメッセージで送る。
 - `functions/reminder.js`: 通知対象日の判定とメッセージの作成。`SCORE_ENTRY_URL` はここで管理する。
 - `functions/test/reminder.test.js`: 外部通信しないNode.js標準のテスト。
 - `functions/test/webhook.test.js`: テスト用の秘密値で署名検証を確認。Firebaseは置き換え、外部通信はしない。
+- `functions/test/organizer.test.js`: 幹事通知の対象月・文面・輪番更新を外部通信なしで確認。
 - `functions/package.json`: Node.js 22指定、LINE SDK、Firebase Admin/Functionsの依存関係。
 - `.github/workflows/ci-cd.yml`: PRとmasterのCI、CI成功後のmasterの自動デプロイ。
 - `docs/ci-cd.md`: CI/CDの解説と初期設定・運用手順。

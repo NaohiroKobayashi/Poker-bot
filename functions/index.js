@@ -19,7 +19,7 @@ const db = admin.firestore();
 // ===== 設定 =====
 const TZ = "Asia/Tokyo";
 const EVENT_TIME = "19:00〜22:00"; // 開催時刻(固定)
-const ANNOUNCE_DAY = 20;           // 毎月20日に翌月の幹事をアナウンス
+const ANNOUNCE_DAY = 20;           // 毎月20日に翌々月の幹事をアナウンス
 const CHANNEL_ACCESS_TOKEN = defineSecret("LINE_CHANNEL_ACCESS_TOKEN");
 const CHANNEL_SECRET = defineSecret("LINE_CHANNEL_SECRET");
 
@@ -143,7 +143,7 @@ exports.webhook = onRequest(
             await saveGroupId(ev.source.groupId);
             await client.replyMessage({
               replyToken: ev.replyToken,
-              messages: [{ type: "text", text: "🃏 ポーカー幹事Botです!\n毎月20日に翌月の幹事(輪番)をお知らせします。\nコマンド一覧は「@poker ヘルプ」" }],
+              messages: [{ type: "text", text: "🃏 ポーカー幹事Botです!\n毎月20日に翌々月の幹事(輪番)をお知らせします。\nコマンド一覧は「@poker ヘルプ」" }],
             });
             return;
           }
@@ -362,7 +362,7 @@ async function recordMyScore(client, ev, pts) {
   await reply([{ type: "text", text: `✍️ ${fmtDate(iso)} ${name}: ${pts}点 を記録しました${note}` }]);
 }
 
-// ===== ② 毎月20日 10:00 翌月の幹事をアナウンス =====
+// ===== ② 毎月20日 10:00 翌々月の幹事をアナウンス =====
 exports.announceOrganizer = onSchedule(
   {
     schedule: `0 10 ${ANNOUNCE_DAY} * *`,
@@ -388,13 +388,13 @@ exports.announceOrganizer = onSchedule(
     }
 
     const now = nowJST();
-    const nextMonth = now.getUTCMonth() === 11 ? 1 : now.getUTCMonth() + 2;
+    const targetMonth = (now.getUTCMonth() + 2) % 12 + 1;
     await client.pushMessage({
       to: groupId,
       messages: [
         buildMentionMessage(
           organizer,
-          `、${nextMonth}月のポーカー幹事をお願いします!🃏\nみんなの都合を聞いて日程調整をお願いします。\n決まったら「@poker 開催日 8/8」の形式で登録してください(リマインドが有効になります)`
+          `、${targetMonth}月のポーカー幹事をお願いします!🃏\nみんなの都合を聞いて日程調整をお願いします。\n金曜夜か土日祝で予定のアンケートを取ってください。\n決まったら「@poker 開催日 8/8」の形式で登録してください(リマインドが有効になります)`
         ),
       ],
     });
